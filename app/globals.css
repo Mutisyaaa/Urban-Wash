@@ -394,22 +394,24 @@ body {
 /* ==========================================================================
    Deferred Form Validation (modern-web-guidance: validate-input-after-interaction)
    ========================================================================== */
-.uw-input {
-  inline-size: 100%;
-  border-radius: 0.65rem;
-  border: 1px solid #cbd5e1;
-  background-color: #ffffff;
-  padding-inline: 0.9rem;
-  padding-block: 0.65rem;
-  font-size: 0.9375rem;
-  color: #0f172a;
-  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
-}
+@layer components {
+  .uw-input {
+    inline-size: 100%;
+    border-radius: 0.65rem;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    padding-inline: 0.9rem;
+    padding-block: 0.65rem;
+    font-size: 0.9375rem;
+    color: #0f172a;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
 
-.uw-input:focus-visible {
-  outline: 2px solid var(--uw-azure);
-  outline-offset: 1px;
-  border-color: var(--uw-azure);
+  .uw-input:focus-visible {
+    outline: 2px solid var(--uw-azure);
+    outline-offset: 1px;
+    border-color: var(--uw-azure);
+  }
 }
 
 .uw-error-msg {
