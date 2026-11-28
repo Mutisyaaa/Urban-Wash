@@ -2,8 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Loader2, MapPin, Phone, Truck, X } from "lucide-react";
+import { CheckCircle2, Loader2, MapPin, Phone, Truck, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { broadcastOrderUpdate } from "@/lib/realtime/orderTracking";
 import {
   formatKsh,
   formatOrderDate,
@@ -26,6 +27,7 @@ export function OrderDetailDialog({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -65,6 +67,27 @@ export function OrderDetailDialog({
       handleClose();
     } finally {
       setCancelling(false);
+    }
+  };
+
+  const handleConfirmDelivery = async () => {
+    if (!order) return;
+    setConfirming(true);
+    setErrorMsg(null);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("confirm_order_delivery", {
+        p_order_id: order.id,
+      });
+
+      if (error) {
+        setErrorMsg(error.message);
+        return;
+      }
+      void broadcastOrderUpdate(order.order_code, "delivered");
+      onOrderUpdated?.();
+    } finally {
+      setConfirming(false);
     }
   };
 
@@ -227,6 +250,27 @@ export function OrderDetailDialog({
               )}
               Cancel Order
             </button>
+          ) : (order.status === "out_for_delivery" ||
+              order.status === "delivered") &&
+            !order.customer_confirmed_at ? (
+            <button
+              type="button"
+              disabled={confirming}
+              onClick={handleConfirmDelivery}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-60"
+            >
+              {confirming ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              Confirm Delivery Received
+            </button>
+          ) : order.customer_confirmed_at ? (
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Confirmed {formatOrderTimestamp(order.customer_confirmed_at)}
+            </span>
           ) : (
             <span />
           )}

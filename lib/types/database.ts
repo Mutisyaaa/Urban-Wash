@@ -119,6 +119,7 @@ export type Database = {
       orders: {
         Row: {
           created_at: string;
+          customer_confirmed_at: string | null;
           customer_name: string;
           customer_phone: string;
           delivered_at: string | null;
@@ -147,6 +148,7 @@ export type Database = {
         };
         Insert: {
           created_at?: string;
+          customer_confirmed_at?: string | null;
           customer_name: string;
           customer_phone: string;
           delivered_at?: string | null;
@@ -175,6 +177,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          customer_confirmed_at?: string | null;
           customer_name?: string;
           customer_phone?: string;
           delivered_at?: string | null;
@@ -220,6 +223,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          admin_permissions: string[];
           avatar_url: string | null;
           created_at: string;
           default_address: string | null;
@@ -227,12 +231,14 @@ export type Database = {
           email_notifications: boolean;
           full_name: string;
           id: string;
+          is_main_admin: boolean;
           phone: string | null;
           role: string;
           sms_notifications: boolean;
           updated_at: string;
         };
         Insert: {
+          admin_permissions?: string[];
           avatar_url?: string | null;
           created_at?: string;
           default_address?: string | null;
@@ -240,12 +246,14 @@ export type Database = {
           email_notifications?: boolean;
           full_name?: string;
           id: string;
+          is_main_admin?: boolean;
           phone?: string | null;
           role?: string;
           sms_notifications?: boolean;
           updated_at?: string;
         };
         Update: {
+          admin_permissions?: string[];
           avatar_url?: string | null;
           created_at?: string;
           default_address?: string | null;
@@ -253,6 +261,7 @@ export type Database = {
           email_notifications?: boolean;
           full_name?: string;
           id?: string;
+          is_main_admin?: boolean;
           phone?: string | null;
           role?: string;
           sms_notifications?: boolean;
@@ -316,6 +325,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      confirm_order_delivery: {
+        Args: { p_order_id: number };
+        Returns: Json;
+      };
       create_order: {
         Args: {
           p_add_stain_removal?: boolean;

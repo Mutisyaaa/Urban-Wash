@@ -339,6 +339,56 @@ body {
   .uw-table tbody td:nth-child(6)::before {
     content: var(--label-6, "Action");
   }
+
+  .uw-table tbody td:nth-child(7)::before {
+    content: var(--label-7, "Details");
+  }
+
+  .uw-table tbody td:nth-child(8)::before {
+    content: var(--label-8, "Extra");
+  }
+}
+
+/* Sortable Table Headers (modern-web-guidance: sortable-table) */
+.uw-table thead th:has(> button),
+.uw-table thead th:has(button.uw-sort-btn) {
+  padding: 0;
+}
+
+.uw-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding-inline: 1rem;
+  padding-block: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+  background: transparent;
+  border: 0;
+  text-align: start;
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.uw-sort-btn:hover {
+  color: var(--uw-navy);
+  background-color: #f1f5f9;
+}
+
+.uw-sort-btn:focus-visible {
+  outline: 2px solid var(--uw-azure);
+  outline-offset: -2px;
+}
+
+.uw-table thead th[aria-sort] .uw-sort-btn {
+  color: var(--uw-navy);
+  background-color: #eef5ff;
 }
 
 /* ==========================================================================
@@ -386,7 +436,7 @@ body {
   border-color: #16a34a;
 }
 
-/* Native Dialog Polish */
+/* Native Dialog Polish & Scroll Containment (modern-web-guidance: dialog) */
 dialog.uw-dialog {
   margin: auto;
   border: 1px solid var(--uw-border);
@@ -397,13 +447,52 @@ dialog.uw-dialog {
   box-shadow: 0 25px 50px -12px rgba(11, 31, 58, 0.35);
 }
 
+dialog.uw-dialog.uw-dialog-wide {
+  max-inline-size: min(94dvw, 48rem);
+  max-block-size: min(90dvh, 52rem);
+  overflow: auto;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
 dialog.uw-dialog::backdrop {
   background-color: rgba(7, 21, 41, 0.62);
   backdrop-filter: blur(4px);
 }
 
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 @media (forced-colors: active) {
   .site-header .nav-link[aria-current="page"] {
     outline: 2px solid Highlight;
+  }
+}
+
+/* ==========================================================================
+   Real-Time Notification Pop-up Toast Animation
+   ========================================================================== */
+@keyframes uw-toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(1.25rem, -0.25rem, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.uw-toast-enter {
+  animation: uw-toast-slide-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uw-toast-enter {
+    animation: none;
   }
 }

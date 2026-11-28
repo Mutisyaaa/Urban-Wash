@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { AvatarUploader } from "@/components/AvatarUploader";
 import type { ProfileRow } from "@/lib/types/database";
 
 export function ProfileForm({ profile }: { profile: ProfileRow }) {
@@ -60,6 +61,8 @@ export function ProfileForm({ profile }: { profile: ProfileRow }) {
         onSubmit={handleSubmit}
         className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8"
       >
+        <AvatarUploader profile={profile} />
+
         {errorMsg && (
           <div
             role="alert"

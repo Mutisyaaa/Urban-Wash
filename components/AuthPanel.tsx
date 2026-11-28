@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -196,7 +197,7 @@ export function AuthPanel({
 
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
@@ -206,7 +207,24 @@ export function AuthPanel({
         return;
       }
 
-      router.push(safeNext);
+      let destination =
+        safeNext.startsWith("/admin") || safeNext.startsWith("/rider")
+          ? "/dashboard"
+          : safeNext;
+      if (data.user) {
+        const { data: profileData } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", data.user.id)
+          .maybeSingle();
+        if (profileData?.role === "admin") {
+          destination = safeNext.startsWith("/admin") ? safeNext : "/admin";
+        } else if (profileData?.role === "rider") {
+          destination = safeNext.startsWith("/rider") ? safeNext : "/rider";
+        }
+      }
+
+      router.push(destination);
       router.refresh();
     } catch {
       setErrorMsg("Unable to sign in right now. Please try again.");
@@ -325,12 +343,12 @@ export function AuthPanel({
       <div className="grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl lg:grid-cols-12">
         {/* Left Navy Photo Panel matching blueprint */}
         <div className="relative flex flex-col justify-between bg-[#0B1F3A] p-8 text-white sm:p-10 lg:col-span-5">
-          <img
+          <Image
             src="/images/auth-bg.png"
             alt="Folded crisp white cotton towels beside a glowing washing machine"
-            width={900}
-            height={1200}
-            className="absolute inset-0 h-full w-full object-cover opacity-50"
+            fill
+            sizes="(max-width: 1024px) 100vw, 42vw"
+            className="object-cover opacity-50"
           />
           <div
             aria-hidden="true"

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, X, LayoutDashboard, ShieldCheck, LogOut } from "lucide-react";
+import { Menu, X, LayoutDashboard, ShieldCheck, Truck, LogOut } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { createClient } from "@/lib/supabase/client";
 import type { ProfileRow } from "@/lib/types/database";
@@ -222,64 +222,88 @@ export function NavbarClient({
             })}
 
             <li className="mobile-only-actions pt-2 mt-1 border-t border-slate-100 flex flex-col gap-2">
-              <Link
-                href="/booking"
-                onClick={closeMenuPopover}
-                className="inline-flex justify-center items-center rounded-xl bg-[#1B75FF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#145FD6]"
-              >
-                Book Now
-              </Link>
               {profile ? (
+                profile.role === "admin" || profile.role === "rider" ? (
+                  <>
+                    <Link
+                      href={profile.role === "admin" ? "/admin" : "/rider"}
+                      onClick={closeMenuPopover}
+                      className="inline-flex justify-center items-center gap-2 rounded-xl bg-[#1B75FF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#145FD6]"
+                    >
+                      {profile.role === "admin" ? (
+                        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Truck className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      {profile.role === "admin" ? "Admin Console" : "Rider Portal"}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="inline-flex justify-center items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700"
+                    >
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/booking"
+                      onClick={closeMenuPopover}
+                      className="inline-flex justify-center items-center rounded-xl bg-[#1B75FF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#145FD6]"
+                    >
+                      Book Now
+                    </Link>
+                    <Link
+                      href="/dashboard"
+                      onClick={closeMenuPopover}
+                      className="inline-flex justify-center items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-[#0B1F3A] hover:bg-slate-50"
+                    >
+                      <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                      Dashboard
+                      {unreadCount > 0 && (
+                        <span className="rounded-full bg-[#1B75FF] px-2 py-0.5 text-[11px] font-bold text-white">
+                          {unreadCount}
+                        </span>
+                      )}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="inline-flex justify-center items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700"
+                    >
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      Logout
+                    </button>
+                  </>
+                )
+              ) : (
                 <>
                   <Link
-                    href="/dashboard"
+                    href="/booking"
                     onClick={closeMenuPopover}
-                    className="inline-flex justify-center items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-[#0B1F3A] hover:bg-slate-50"
+                    className="inline-flex justify-center items-center rounded-xl bg-[#1B75FF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#145FD6]"
                   >
-                    <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-                    Dashboard
-                    {unreadCount > 0 && (
-                      <span className="rounded-full bg-[#1B75FF] px-2 py-0.5 text-[11px] font-bold text-white">
-                        {unreadCount}
-                      </span>
-                    )}
+                    Book Now
                   </Link>
-                  {profile.role === "admin" && (
+                  <div className="grid grid-cols-2 gap-2">
                     <Link
-                      href="/admin"
+                      href="/login"
                       onClick={closeMenuPopover}
-                      className="inline-flex justify-center items-center gap-2 rounded-xl bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white"
+                      className="inline-flex justify-center items-center rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-[#0B1F3A]"
                     >
-                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                      Admin Panel
+                      Login
                     </Link>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="inline-flex justify-center items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700"
-                  >
-                    <LogOut className="h-4 w-4" aria-hidden="true" />
-                    Logout
-                  </button>
+                    <Link
+                      href="/signup"
+                      onClick={closeMenuPopover}
+                      className="inline-flex justify-center items-center rounded-xl bg-[#0B1F3A] px-3 py-2 text-sm font-semibold text-white"
+                    >
+                      Sign Up
+                    </Link>
+                  </div>
                 </>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    href="/login"
-                    onClick={closeMenuPopover}
-                    className="inline-flex justify-center items-center rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-[#0B1F3A]"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/signup"
-                    onClick={closeMenuPopover}
-                    className="inline-flex justify-center items-center rounded-xl bg-[#0B1F3A] px-3 py-2 text-sm font-semibold text-white"
-                  >
-                    Sign Up
-                  </Link>
-                </div>
               )}
             </li>
           </ul>
@@ -287,35 +311,52 @@ export function NavbarClient({
 
         <div className="hidden md:flex items-center gap-2.5">
           {profile ? (
-            <>
-              <Link
-                href="/booking"
-                className="inline-flex items-center justify-center rounded-xl bg-[#1B75FF] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#145FD6]"
-              >
-                Book Now
-              </Link>
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:border-blue-300 hover:bg-blue-50/50"
-              >
-                <LayoutDashboard className="h-4 w-4 text-[#1B75FF]" aria-hidden="true" />
-                <span>Dashboard</span>
-                {unreadCount > 0 && (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1B75FF] px-1.5 text-[11px] font-bold text-white">
-                    {unreadCount}
-                  </span>
-                )}
-              </Link>
-              {profile.role === "admin" && (
+            profile.role === "admin" || profile.role === "rider" ? (
+              <>
                 <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#102A4C]"
+                  href={profile.role === "admin" ? "/admin" : "/rider"}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B75FF] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#145FD6]"
                 >
-                  <ShieldCheck className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
-                  <span>Admin</span>
+                  {profile.role === "admin" ? (
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Truck className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>
+                    {profile.role === "admin" ? "Admin Console" : "Rider Portal"}
+                  </span>
                 </Link>
-              )}
-            </>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>Logout</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/booking"
+                  className="inline-flex items-center justify-center rounded-xl bg-[#1B75FF] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#145FD6]"
+                >
+                  Book Now
+                </Link>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:border-blue-300 hover:bg-blue-50/50"
+                >
+                  <LayoutDashboard className="h-4 w-4 text-[#1B75FF]" aria-hidden="true" />
+                  <span>Dashboard</span>
+                  {unreadCount > 0 && (
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1B75FF] px-1.5 text-[11px] font-bold text-white">
+                      {unreadCount}
+                    </span>
+                  )}
+                </Link>
+              </>
+            )
           ) : (
             <>
               <Link

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { NavbarClient } from "@/components/NavbarClient";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { RealtimeNotificationToasts } from "@/components/RealtimeNotificationToasts";
 import type { ProfileRow } from "@/lib/types/database";
 
 export function SiteChrome({
@@ -17,8 +18,12 @@ export function SiteChrome({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const isAdminRoute = pathname.startsWith("/admin");
+  const isRiderRoute = pathname.startsWith("/rider");
+  const isStaffUser =
+    initialProfile?.role === "admin" || initialProfile?.role === "rider";
   const isWorkspaceShell =
-    pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
+    pathname.startsWith("/dashboard") || isAdminRoute || isRiderRoute;
 
   return (
     <>
@@ -29,11 +34,16 @@ export function SiteChrome({
           initialUnreadCount={initialUnreadCount}
         />
       )}
-      <div className={`flex-1 flex flex-col ${!isWorkspaceShell ? "pb-16 md:pb-0" : "pb-16 md:pb-0"}`}>
+      <div
+        className={`flex-1 flex flex-col ${
+          isAdminRoute || isRiderRoute || isStaffUser ? "" : "pb-16 md:pb-0"
+        }`}
+      >
         {children}
       </div>
       {!isWorkspaceShell && <Footer />}
-      <MobileBottomNav />
+      {!isAdminRoute && !isRiderRoute && !isStaffUser && <MobileBottomNav />}
+      <RealtimeNotificationToasts initialProfile={initialProfile} />
     </>
   );
 }

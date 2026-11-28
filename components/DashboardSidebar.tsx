@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { UserAvatar } from "@/components/UserAvatar";
 import { createClient } from "@/lib/supabase/client";
 import type { ProfileRow } from "@/lib/types/database";
 
@@ -79,9 +80,7 @@ export function DashboardSidebar({
 
         {/* User greeting card matching blueprint */}
         <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#38BDF8] to-[#1B75FF] text-base font-extrabold text-white">
-            {firstName.charAt(0).toUpperCase()}
-          </div>
+          <UserAvatar profile={profile} size="md" shape="circle" />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-white">
               Hello, {firstName}

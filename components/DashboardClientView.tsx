@@ -6,10 +6,13 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
+  Loader2,
+  PackageCheck,
   Plus,
   Wallet,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { broadcastOrderUpdate } from "@/lib/realtime/orderTracking";
 import { formatKsh } from "@/lib/pricing";
 import { OrdersTable } from "@/components/OrdersTable";
 import { OrderDetailDialog } from "@/components/OrderDetailDialog";
@@ -35,6 +38,11 @@ export function DashboardClientView({
   const [filterTab, setFilterTab] = useState<
     "all" | "in_progress" | "delivered" | "cancelled"
   >("all");
+  const [confirmingOrderId, setConfirmingOrderId] = useState<number | null>(
+    null
+  );
+  const [confirmToast, setConfirmToast] = useState<string | null>(null);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
 
   const reloadOrders = useCallback(async () => {
     const supabase = createClient();
@@ -44,9 +52,46 @@ export function DashboardClientView({
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
     if (data) {
-      setOrders(data as unknown as OrderWithItems[]);
+      const updated = data as unknown as OrderWithItems[];
+      setOrders(updated);
+      setSelectedOrder((prev) =>
+        prev ? updated.find((o) => o.id === prev.id) ?? null : null
+      );
     }
   }, [userId]);
+
+  const awaitingConfirmationOrders = useMemo(
+    () =>
+      orders.filter(
+        (o) =>
+          (o.status === "out_for_delivery" || o.status === "delivered") &&
+          !o.customer_confirmed_at
+      ),
+    [orders]
+  );
+
+  const handleConfirmDelivery = async (order: OrderWithItems) => {
+    setConfirmingOrderId(order.id);
+    setConfirmError(null);
+    setConfirmToast(null);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("confirm_order_delivery", {
+        p_order_id: order.id,
+      });
+      if (error) {
+        setConfirmError(error.message);
+        return;
+      }
+      void broadcastOrderUpdate(order.order_code, "delivered");
+      await reloadOrders();
+      setConfirmToast(
+        `Thank you! Delivery confirmed for order ${order.order_code}.`
+      );
+    } finally {
+      setConfirmingOrderId(null);
+    }
+  };
 
   useEffect(() => {
     const supabase = createClient();
@@ -129,6 +174,92 @@ export function DashboardClientView({
           New Booking
         </Link>
       </div>
+
+      {confirmToast && (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{confirmToast}</span>
+        </div>
+      )}
+
+      {confirmError && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800"
+        >
+          {confirmError}
+        </div>
+      )}
+
+      {awaitingConfirmationOrders.length > 0 && (
+        <section
+          aria-label="Confirm delivery receipt"
+          className="rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-sky-50 p-5 shadow-xs sm:p-6"
+        >
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-xs">
+              <PackageCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-extrabold text-[#0B1F3A]">
+                Expecting a Delivery? Confirm Receipt
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Once our rider drops off your fresh laundry, tap confirm below
+                so our team knows everything arrived safely.
+              </p>
+
+              <div className="mt-4 space-y-2.5">
+                {awaitingConfirmationOrders.map((order) => (
+                  <div
+                    key={order.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-white px-4 py-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-extrabold tabular-nums text-[#0B1F3A]">
+                          {order.order_code}
+                        </span>
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                          {order.status === "out_for_delivery"
+                            ? "Out for Delivery"
+                            : "Delivered by Rider"}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">
+                        {order.pickup_address} • {formatKsh(order.total_amount)}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={confirmingOrderId === order.id}
+                      onClick={() => handleConfirmDelivery(order)}
+                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-60"
+                    >
+                      {confirmingOrderId === order.id ? (
+                        <Loader2
+                          className="h-3.5 w-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <CheckCircle2
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                      Confirm Delivery Received
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {showSummaryCards && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -25,16 +26,17 @@ export default async function HomePage() {
   return (
     <main className="flex-1">
       {/* ===================================================================
-          Hero Section (LCP Image with fetchPriority="high", zero lazy-loading)
+          Hero Section (LCP Image with fetchPriority="high", loading="eager")
          =================================================================== */}
       <section className="relative overflow-hidden bg-[#0B1F3A] text-white">
-        <img
+        <Image
           src="/images/hero-laundry.png"
           alt="Freshly folded white towels on a stainless-steel counter in front of modern laundry machines"
+          fill
+          sizes="100vw"
+          loading="eager"
           fetchPriority="high"
-          width={1600}
-          height={900}
-          className="absolute inset-0 h-full w-full object-cover object-right opacity-80"
+          className="object-cover object-right opacity-80"
         />
         <div
           aria-hidden="true"
@@ -255,13 +257,12 @@ export default async function HomePage() {
 
           {/* Signature Brand Banner from Blueprint */}
           <div className="relative overflow-hidden rounded-3xl bg-[#0B1F3A] p-8 text-white shadow-xl sm:p-10">
-            <img
+            <Image
               src="/images/banner-bg.png"
               alt="Clean modern Urban Wash laundry studio interior"
-              loading="lazy"
-              width={1200}
-              height={500}
-              className="absolute inset-0 h-full w-full object-cover opacity-35"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover opacity-35"
             />
             <div
               aria-hidden="true"

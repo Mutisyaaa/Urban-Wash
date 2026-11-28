@@ -33,12 +33,21 @@ export default async function DashboardLayout({
     phone: (user.user_metadata?.phone as string) ?? null,
     default_address: null,
     role: "customer",
+    is_main_admin: false,
+    admin_permissions: [],
     avatar_url: null,
     email_notifications: true,
     sms_notifications: true,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
+
+  if (profile.role === "admin") {
+    redirect("/admin");
+  }
+  if (profile.role === "rider") {
+    redirect("/rider");
+  }
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#F5F8FC] lg:flex-row">

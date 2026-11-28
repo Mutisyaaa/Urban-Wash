@@ -79,11 +79,18 @@ export function OrdersTable({
                 <td>{serviceDisplay}</td>
                 <td>{formatOrderDate(order.pickup_date)}</td>
                 <td>
-                  <span
-                    className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${statusMeta.badgeClass}`}
-                  >
-                    {statusMeta.label}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${statusMeta.badgeClass}`}
+                    >
+                      {statusMeta.label}
+                    </span>
+                    {order.customer_confirmed_at && (
+                      <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                        Confirmed
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className="font-bold text-[#0B1F3A]">
                   {formatKsh(order.total_amount)}

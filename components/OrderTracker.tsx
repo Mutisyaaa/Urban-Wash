@@ -14,6 +14,7 @@ import {
   WashingMachine,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { getOrderTrackingChannelName } from "@/lib/realtime/orderTracking";
 import {
   formatKsh,
   formatOrderTimestamp,
@@ -94,7 +95,9 @@ export function OrderTracker({
 
   useEffect(() => {
     const supabase = createClient();
-    const channel = supabase
+    const activeCode = order?.order_code?.trim().toUpperCase();
+
+    const dbChannel = supabase
       .channel("track-order-realtime")
       .on(
         "postgres_changes",
@@ -103,25 +106,37 @@ export function OrderTracker({
           const updated = payload.new as { order_code?: string };
           if (
             updated?.order_code &&
-            order?.order_code &&
-            updated.order_code.toUpperCase() === order.order_code.toUpperCase()
+            activeCode &&
+            updated.order_code.toUpperCase() === activeCode
           ) {
-            fetchOrder(order.order_code);
+            fetchOrder(activeCode);
           }
         }
       )
       .subscribe();
 
+    const broadcastChannel = activeCode
+      ? supabase
+          .channel(getOrderTrackingChannelName(activeCode))
+          .on("broadcast", { event: "order_updated" }, () => {
+            fetchOrder(activeCode);
+          })
+          .subscribe()
+      : null;
+
     const handleFocus = () => {
-      if (order?.order_code) {
-        fetchOrder(order.order_code);
+      if (activeCode) {
+        fetchOrder(activeCode);
       }
     };
     window.addEventListener("focus", handleFocus);
 
     return () => {
       window.removeEventListener("focus", handleFocus);
-      supabase.removeChannel(channel);
+      supabase.removeChannel(dbChannel);
+      if (broadcastChannel) {
+        supabase.removeChannel(broadcastChannel);
+      }
     };
   }, [fetchOrder, order?.order_code]);
 
@@ -237,7 +252,7 @@ export function OrderTracker({
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 space-y-8">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
             <div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <span className="text-xl font-extrabold text-[#0B1F3A]">
                   {order.order_code}
                 </span>
@@ -245,6 +260,10 @@ export function OrderTracker({
                   className={`rounded-full border px-3 py-0.5 text-xs font-bold ${statusMeta.badgeClass}`}
                 >
                   {statusMeta.label}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                  Live Tracking
                 </span>
               </div>
               <p className="mt-1 text-xs font-medium text-slate-500">
