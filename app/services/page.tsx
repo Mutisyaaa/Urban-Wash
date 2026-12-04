@@ -8,7 +8,7 @@ import type { ServiceRow } from "@/lib/types/database";
 export const metadata: Metadata = {
   title: "Our Services & Pricing",
   description:
-    "Explore Urban Wash laundry by weight, dry cleaning, duvet wash & dry, curtain cleaning, shoe restoration, and stain removal prices in Kenya.",
+    "Explore Urban Wash laundry by weight, dry cleaning, duvet wash & dry, curtain cleaning, shoe cleaning (KSh 250/pair), couch cleaning (KSh 700/seat), and stain removal prices in Kenya.",
 };
 
 export default async function ServicesPage() {

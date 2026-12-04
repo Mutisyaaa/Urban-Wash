@@ -23,6 +23,7 @@ const ICON_OPTIONS = [
   { key: "bed", label: "Duvet / Bedding" },
   { key: "curtains", label: "Curtains / Drapes" },
   { key: "footprints", label: "Shoe Care" },
+  { key: "sofa", label: "Couch / Sofa Cleaning" },
   { key: "sparkles", label: "Stain / Special Care" },
 ];
 
@@ -48,9 +49,9 @@ export function AdminServicesClient({
   // Create form state
   const [newName, setNewName] = useState("");
   const [newSlug, setNewSlug] = useState("");
-  const [newUnit, setNewUnit] = useState<"kg" | "item" | "set" | "pair" | "flat">(
-    "item"
-  );
+  const [newUnit, setNewUnit] = useState<
+    "kg" | "item" | "set" | "pair" | "seat" | "flat"
+  >("item");
   const [newPrice, setNewPrice] = useState("500");
   const [newBulkThreshold, setNewBulkThreshold] = useState("");
   const [newBulkPrice, setNewBulkPrice] = useState("");
@@ -388,6 +389,7 @@ export function AdminServicesClient({
                     <option value="item">item</option>
                     <option value="set">set</option>
                     <option value="pair">pair</option>
+                    <option value="seat">seat</option>
                     <option value="flat">flat</option>
                   </select>
                 </div>
@@ -617,7 +619,13 @@ export function AdminServicesClient({
                 value={newUnit}
                 onChange={(e) =>
                   setNewUnit(
-                    e.target.value as "kg" | "item" | "set" | "pair" | "flat"
+                    e.target.value as
+                      | "kg"
+                      | "item"
+                      | "set"
+                      | "pair"
+                      | "seat"
+                      | "flat"
                   )
                 }
                 className="uw-input py-2 text-sm"
@@ -626,6 +634,7 @@ export function AdminServicesClient({
                 <option value="kg">kg</option>
                 <option value="set">set</option>
                 <option value="pair">pair</option>
+                <option value="seat">seat</option>
                 <option value="flat">flat</option>
               </select>
             </div>

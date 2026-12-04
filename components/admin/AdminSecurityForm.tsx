@@ -166,7 +166,7 @@ export function AdminSecurityForm({
               name="tel"
               type="tel"
               autoComplete="tel"
-              placeholder="0700 123 456"
+              placeholder="0118 290 688"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="uw-input py-2 text-sm"

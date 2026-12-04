@@ -3,12 +3,16 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  Calendar,
   Check,
   CheckCircle2,
   Copy,
   CreditCard,
+  ExternalLink,
   Loader2,
+  Mail,
   MapPin,
+  MessageCircle,
   Minus,
   Phone,
   Plus,
@@ -18,6 +22,14 @@ import {
   Truck,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  BUSINESS_CAL_URL,
+  BUSINESS_EMAIL,
+  BUSINESS_EMAIL_HREF,
+  BUSINESS_PHONE_DISPLAY,
+  BUSINESS_PHONE_TEL,
+  BUSINESS_WHATSAPP_URL,
+} from "@/lib/contact";
 import {
   calculateOrderPricing,
   DUVET_PRICES,
@@ -913,13 +925,43 @@ export function BookingWizard({
             <p>
               Need help? Call{" "}
               <a
-                href="tel:+254700123456"
+                href={BUSINESS_PHONE_TEL}
                 className="inline-flex items-center gap-1 font-bold text-[#1B75FF]"
               >
                 <Phone className="h-3 w-3" aria-hidden="true" />
-                0700 123 456
+                {BUSINESS_PHONE_DISPLAY}
+              </a>{" "}
+              or{" "}
+              <a
+                href={BUSINESS_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-bold text-emerald-700 hover:underline"
+              >
+                <MessageCircle className="h-3 w-3" aria-hidden="true" />
+                WhatsApp us
               </a>
             </p>
+            <p>
+              Email:{" "}
+              <a
+                href={BUSINESS_EMAIL_HREF}
+                className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-[#1B75FF]"
+              >
+                <Mail className="h-3 w-3" aria-hidden="true" />
+                {BUSINESS_EMAIL}
+              </a>
+            </p>
+            <a
+              href={BUSINESS_CAL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs font-bold text-[#1B75FF] transition hover:bg-blue-50"
+            >
+              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Schedule Pickup via Cal.com</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
           </div>
         </aside>
       </div>

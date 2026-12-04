@@ -140,3 +140,47 @@ test("formatting helpers render KSh and safe fallbacks", () => {
   assert.equal(formatOrderDate(null), "—");
   assert.equal(formatOrderDate("not-a-date"), "not-a-date");
 });
+
+test("calculateOrderPricing handles shoe cleaning at KSh 250/pair and couch cleaning at KSh 700/seat", () => {
+  const shoeService: ServiceRow = {
+    id: 5,
+    slug: "shoe-cleaning",
+    name: "Shoe Cleaning",
+    description: "Deep shoe restoration.",
+    subtitle: "per pair",
+    pricing_unit: "pair",
+    unit_price: 250,
+    bulk_threshold: null,
+    bulk_unit_price: null,
+    price_label: "KSh 250/pair",
+    icon_key: "footprints",
+    is_active: true,
+    sort_order: 5,
+    created_at: "2026-11-19T00:00:00Z",
+  };
+
+  const couchService: ServiceRow = {
+    id: 7,
+    slug: "couch-cleaning",
+    name: "Couch Cleaning",
+    description: "Deep upholstery steam cleaning.",
+    subtitle: "per seat",
+    pricing_unit: "seat",
+    unit_price: 700,
+    bulk_threshold: null,
+    bulk_unit_price: null,
+    price_label: "KSh 700/seat",
+    icon_key: "sofa",
+    is_active: true,
+    sort_order: 6,
+    created_at: "2026-12-04T00:00:00Z",
+  };
+
+  const shoes = calculateOrderPricing({ service: shoeService, quantity: 3 });
+  assert.equal(shoes.effectiveUnitPrice, 250);
+  assert.equal(shoes.total, 750);
+
+  const couch = calculateOrderPricing({ service: couchService, quantity: 5 });
+  assert.equal(couch.effectiveUnitPrice, 700);
+  assert.equal(couch.total, 3500);
+});

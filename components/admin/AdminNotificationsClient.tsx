@@ -47,7 +47,7 @@ const OPS_TEMPLATES = [
     label: "Schedule Update",
     title: "Pickup Window Reminder",
     message:
-      "Quick update regarding your pickup time window — reach us anytime on 0700 123 456 if you need to adjust.",
+      "Quick update regarding your pickup time window — reach us anytime on 0118 290 688 if you need to adjust.",
   },
 ];
 

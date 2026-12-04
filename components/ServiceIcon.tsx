@@ -4,6 +4,7 @@ import {
   Footprints,
   PanelTop,
   Shirt,
+  Sofa,
   Sparkles,
   WashingMachine,
 } from "lucide-react";
@@ -26,6 +27,8 @@ export function ServiceIcon({
       return <PanelTop className={className} aria-hidden="true" />;
     case "footprints":
       return <Footprints className={className} aria-hidden="true" />;
+    case "sofa":
+      return <Sofa className={className} aria-hidden="true" />;
     case "sparkles":
       return <Sparkles className={className} aria-hidden="true" />;
     default:

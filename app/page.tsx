@@ -1,8 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  Calendar,
   CheckCircle2,
   Clock,
+  Mail,
+  MessageCircle,
   Phone,
   ShieldCheck,
   Sparkles,
@@ -11,6 +14,13 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ServiceGrid } from "@/components/ServiceGrid";
+import {
+  BUSINESS_EMAIL,
+  BUSINESS_EMAIL_HREF,
+  BUSINESS_PHONE_DISPLAY,
+  BUSINESS_PHONE_TEL,
+  BUSINESS_WHATSAPP_URL,
+} from "@/lib/contact";
 import type { ServiceRow } from "@/lib/types/database";
 
 export default async function HomePage() {
@@ -106,6 +116,13 @@ export default async function HomePage() {
                 className="inline-flex items-center justify-center rounded-xl bg-[#1B75FF] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition hover:bg-[#145FD6]"
               >
                 Book Now
+              </Link>
+              <Link
+                href="/booking?mode=calendar"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-300/40 bg-sky-400/15 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-sky-400/25"
+              >
+                <Calendar className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
+                Schedule a Pickup
               </Link>
               <Link
                 href="/services"
@@ -299,7 +316,7 @@ export default async function HomePage() {
               </div>
 
               <p className="pt-2 text-center font-[family-name:var(--font-caveat)] text-4xl font-bold tracking-wide text-white sm:text-left">
-                Clean. Fresh. Delivered.
+                Clean. Fresh. Ready.
               </p>
             </div>
           </div>
@@ -322,22 +339,51 @@ export default async function HomePage() {
             tomorrow.
           </p>
           <div className="mt-6 flex flex-col items-center gap-4">
-            <Link
-              href="/booking"
-              className="inline-flex min-w-52 items-center justify-center rounded-xl bg-[#1B75FF] px-8 py-3.5 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-[#145FD6]"
-            >
-              Book Now
-            </Link>
-            <a
-              href="tel:+254700123456"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#1B75FF]"
-            >
-              <Phone className="h-4 w-4 text-[#1B75FF]" aria-hidden="true" />
-              <span>
-                Or contact us:{" "}
-                <strong className="text-[#0B1F3A]">0700 123 456</strong>
-              </span>
-            </a>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/booking"
+                className="inline-flex min-w-52 items-center justify-center rounded-xl bg-[#1B75FF] px-8 py-3.5 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-[#145FD6]"
+              >
+                Book Now
+              </Link>
+              <Link
+                href="/booking?mode=calendar"
+                className="inline-flex min-w-52 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-[#0B1F3A] shadow-xs transition hover:border-[#1B75FF] hover:text-[#1B75FF]"
+              >
+                <Calendar className="h-4 w-4 text-[#1B75FF]" aria-hidden="true" />
+                Schedule via Calendar
+              </Link>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-1 text-sm font-semibold text-slate-600">
+              <a
+                href={BUSINESS_PHONE_TEL}
+                className="inline-flex items-center gap-2 hover:text-[#1B75FF]"
+              >
+                <Phone className="h-4 w-4 text-[#1B75FF]" aria-hidden="true" />
+                <span>
+                  Call:{" "}
+                  <strong className="text-[#0B1F3A]">
+                    {BUSINESS_PHONE_DISPLAY}
+                  </strong>
+                </span>
+              </a>
+              <a
+                href={BUSINESS_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-emerald-700 hover:text-emerald-800"
+              >
+                <MessageCircle className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <span>WhatsApp: {BUSINESS_PHONE_DISPLAY}</span>
+              </a>
+              <a
+                href={BUSINESS_EMAIL_HREF}
+                className="inline-flex items-center gap-2 hover:text-[#1B75FF]"
+              >
+                <Mail className="h-4 w-4 text-[#1B75FF]" aria-hidden="true" />
+                <span>{BUSINESS_EMAIL}</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>

@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { BookingWizard } from "@/components/BookingWizard";
+import { BookingModeContainer } from "@/components/BookingModeContainer";
 import type { ProfileRow, ServiceRow } from "@/lib/types/database";
 
 export const metadata: Metadata = {
   title: "Book a Laundry Pickup",
   description:
-    "Schedule free laundry pickup and delivery in Kenya in 4 easy steps with live KSh pricing.",
+    "Schedule free laundry pickup and delivery in Kenya in 4 easy steps with live KSh pricing or our live Cal.com pickup calendar.",
 };
 
 export default async function BookingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string }>;
+  searchParams: Promise<{ service?: string; mode?: string }>;
 }) {
   const params = await searchParams;
   const supabase = await createClient();
@@ -37,14 +38,17 @@ export default async function BookingPage({
   }
 
   const services: ServiceRow[] = servicesData ?? [];
+  const initialMode = params.mode === "calendar" ? "calendar" : "order";
 
   return (
     <main className="flex-1 bg-[#F5F8FC] py-10 px-4 sm:px-6 lg:px-8">
-      <BookingWizard
-        services={services}
-        initialServiceSlug={params.service}
-        initialProfile={profile}
-      />
+      <BookingModeContainer initialMode={initialMode}>
+        <BookingWizard
+          services={services}
+          initialServiceSlug={params.service}
+          initialProfile={profile}
+        />
+      </BookingModeContainer>
     </main>
   );
 }

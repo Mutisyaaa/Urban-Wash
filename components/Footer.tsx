@@ -1,6 +1,14 @@
 import Link from "next/link";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Calendar, MessageCircle } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import {
+  BUSINESS_CAL_URL,
+  BUSINESS_EMAIL,
+  BUSINESS_EMAIL_HREF,
+  BUSINESS_PHONE_DISPLAY,
+  BUSINESS_PHONE_TEL,
+  BUSINESS_WHATSAPP_URL,
+} from "@/lib/contact";
 
 const ZONES = [
   "Westlands",
@@ -25,7 +33,7 @@ export function Footer() {
               duvet care trusted across Nairobi and Kenya.
             </p>
             <p className="font-[family-name:var(--font-caveat)] text-2xl font-bold text-[#38BDF8]">
-              Clean. Fresh. Delivered.
+              Clean. Fresh. Ready.
             </p>
           </div>
 
@@ -43,6 +51,17 @@ export function Footer() {
                 <Link href="/booking" className="hover:text-[#38BDF8] transition">
                   Book a Free Pickup
                 </Link>
+              </li>
+              <li>
+                <a
+                  href={BUSINESS_CAL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-[#38BDF8] transition"
+                >
+                  <Calendar className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+                  <span>Schedule Pickup (Calendar)</span>
+                </a>
               </li>
               <li>
                 <Link href="/track" className="hover:text-[#38BDF8] transition">
@@ -83,16 +102,32 @@ export function Footer() {
             <ul className="mt-4 space-y-3 text-sm">
               <li>
                 <a
-                  href="tel:+254700123456"
+                  href={BUSINESS_PHONE_TEL}
                   className="inline-flex items-center gap-2 font-semibold text-white hover:text-[#38BDF8]"
                 >
                   <Phone className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
-                  0700 123 456
+                  Call: {BUSINESS_PHONE_DISPLAY}
                 </a>
               </li>
-              <li className="inline-flex items-center gap-2">
-                <Mail className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
-                <span>care@urbanwash.co.ke</span>
+              <li>
+                <a
+                  href={BUSINESS_WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-semibold text-emerald-300 hover:text-emerald-200"
+                >
+                  <MessageCircle className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                  WhatsApp: {BUSINESS_PHONE_DISPLAY}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={BUSINESS_EMAIL_HREF}
+                  className="inline-flex items-center gap-2 hover:text-[#38BDF8] transition"
+                >
+                  <Mail className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
+                  <span>{BUSINESS_EMAIL}</span>
+                </a>
               </li>
               <li className="inline-flex items-center gap-2">
                 <Clock className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
