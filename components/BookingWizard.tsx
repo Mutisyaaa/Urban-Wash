@@ -34,14 +34,19 @@ import {
   calculateOrderPricing,
   DUVET_PRICES,
   formatKsh,
+  formatOrderDate,
   PICKUP_TIME_SLOTS,
   type DuvetSize,
 } from "@/lib/pricing";
+import {
+  CalInlineScheduler,
+  type CalBookingResult,
+} from "@/components/CalInlineScheduler";
 import type { ProfileRow, ServiceRow } from "@/lib/types/database";
 
 const STEPS = [
   { id: 1, label: "Service" },
-  { id: 2, label: "Details" },
+  { id: 2, label: "Pickup Slot" },
   { id: 3, label: "Payment" },
   { id: 4, label: "Confirmation" },
 ];
@@ -92,6 +97,8 @@ export function BookingWizard({
     initialProfile?.default_address ?? ""
   );
   const [timeSlot, setTimeSlot] = useState<string>(PICKUP_TIME_SLOTS[1]);
+  const [scheduleMode, setScheduleMode] = useState<"cal" | "manual">("cal");
+  const [calBooked, setCalBooked] = useState<boolean>(false);
   const [customerName, setCustomerName] = useState<string>(
     initialProfile?.full_name ?? ""
   );
@@ -167,10 +174,6 @@ export function BookingWizard({
       setErrorMsg("Please enter a weight or quantity greater than 0.");
       return;
     }
-    if (!pickupDate) {
-      setErrorMsg("Please choose a pickup date.");
-      return;
-    }
     if (!pickupAddress.trim()) {
       setErrorMsg("Please enter your pickup address or neighborhood.");
       return;
@@ -178,9 +181,23 @@ export function BookingWizard({
     setStep(2);
   };
 
+  const handleCalBooked = (result: CalBookingResult) => {
+    setPickupDate(result.dateIso);
+    setTimeSlot(result.timeLabel);
+    setCalBooked(true);
+    if (!customerName.trim() && result.attendeeName) {
+      setCustomerName(result.attendeeName);
+    }
+    setErrorMsg(null);
+  };
+
   const handleStep2Submit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    if (!pickupDate) {
+      setErrorMsg("Please choose a pickup date.");
+      return;
+    }
     if (!customerName.trim()) {
       setErrorMsg("Please enter your full name.");
       return;
@@ -489,24 +506,6 @@ export function BookingWizard({
 
               <div>
                 <label
-                  htmlFor="booking-date"
-                  className="mb-1.5 block text-sm font-semibold text-slate-700"
-                >
-                  Pickup Date
-                </label>
-                <input
-                  id="booking-date"
-                  type="date"
-                  min={todayIso}
-                  required
-                  value={pickupDate}
-                  onChange={(e) => setPickupDate(e.target.value)}
-                  className="uw-input"
-                />
-              </div>
-
-              <div>
-                <label
                   htmlFor="booking-address"
                   className="mb-1.5 block text-sm font-semibold text-slate-700"
                 >
@@ -535,7 +534,7 @@ export function BookingWizard({
                 type="submit"
                 className="w-full rounded-xl bg-[#1B75FF] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-[#145FD6]"
               >
-                Continue to Next Step
+                Continue to Schedule Pickup
               </button>
             </form>
           )}
@@ -544,34 +543,148 @@ export function BookingWizard({
             <form onSubmit={handleStep2Submit} className="space-y-5">
               <div>
                 <h1 className="text-2xl font-extrabold text-[#0B1F3A]">
-                  Pickup Details
+                  Schedule Your Pickup
                 </h1>
                 <p className="mt-1 text-sm text-slate-500">
-                  Step 2 of 4 — Let our rider know when and who to call on
-                  arrival.
+                  Step 2 of 4 — Pick a live pickup date &amp; time on our
+                  calendar, then confirm your rider contact details.
                 </p>
               </div>
 
-              <div>
-                <span className="mb-1.5 block text-sm font-semibold text-slate-700">
-                  Preferred Time Slot
-                </span>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  {PICKUP_TIME_SLOTS.map((slot) => (
+              {/* Pickup Date & Time via Embedded Cal.com or Manual Fallback */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-slate-700">
+                    Pickup Date &amp; Time
+                  </span>
+                  <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-bold">
                     <button
-                      key={slot}
                       type="button"
-                      onClick={() => setTimeSlot(slot)}
-                      className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition ${
-                        timeSlot === slot
-                          ? "border-[#1B75FF] bg-blue-50 text-[#1B75FF]"
-                          : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                      onClick={() => setScheduleMode("cal")}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+                        scheduleMode === "cal"
+                          ? "bg-[#1B75FF] text-white shadow-xs"
+                          : "text-slate-600 hover:text-[#0B1F3A]"
                       }`}
                     >
-                      {slot}
+                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Live Calendar</span>
                     </button>
-                  ))}
+                    <button
+                      type="button"
+                      onClick={() => setScheduleMode("manual")}
+                      className={`rounded-lg px-3 py-1.5 transition ${
+                        scheduleMode === "manual"
+                          ? "bg-[#1B75FF] text-white shadow-xs"
+                          : "text-slate-600 hover:text-[#0B1F3A]"
+                      }`}
+                    >
+                      Manual Date
+                    </button>
+                  </div>
                 </div>
+
+                {calBooked && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                    <div className="flex items-center gap-2.5">
+                      <CheckCircle2
+                        className="h-5 w-5 shrink-0 text-emerald-600"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-bold">
+                          Pickup slot confirmed on Cal.com
+                        </p>
+                        <p className="text-xs text-emerald-800">
+                          {formatOrderDate(pickupDate)} • {timeSlot}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCalBooked(false);
+                        setScheduleMode("cal");
+                      }}
+                      className="rounded-lg border border-emerald-300 bg-white px-3 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+                    >
+                      Change Slot
+                    </button>
+                  </div>
+                )}
+
+                {scheduleMode === "cal" && !calBooked && (
+                  <div className="space-y-2">
+                    <CalInlineScheduler
+                      prefillName={customerName || initialProfile?.full_name || ""}
+                      prefillEmail={initialProfile?.email || ""}
+                      prefillNotes={`${selectedService.name} (${quantity} ${selectedService.pricing_unit}${quantity === 1 ? "" : "s"}) • Est. ${formatKsh(pricing.total)} • Address: ${pickupAddress}`}
+                      onBooked={handleCalBooked}
+                    />
+                    <p className="text-xs text-slate-500">
+                      Select a date and time above to lock in your pickup on our
+                      live calendar, or{" "}
+                      <button
+                        type="button"
+                        onClick={() => setScheduleMode("manual")}
+                        className="font-bold text-[#1B75FF] hover:underline"
+                      >
+                        enter a date &amp; time manually
+                      </button>
+                      .
+                    </p>
+                  </div>
+                )}
+
+                {scheduleMode === "manual" && (
+                  <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <div>
+                      <label
+                        htmlFor="booking-date"
+                        className="mb-1.5 block text-xs font-bold text-slate-700"
+                      >
+                        Pickup Date
+                      </label>
+                      <input
+                        id="booking-date"
+                        type="date"
+                        min={todayIso}
+                        required
+                        value={pickupDate}
+                        onChange={(e) => {
+                          setPickupDate(e.target.value);
+                          setCalBooked(false);
+                        }}
+                        className="uw-input bg-white"
+                      />
+                    </div>
+
+                    <div>
+                      <span className="mb-1.5 block text-xs font-bold text-slate-700">
+                        Preferred Time Slot
+                      </span>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {PICKUP_TIME_SLOTS.map((slot) => (
+                          <button
+                            key={slot}
+                            type="button"
+                            onClick={() => {
+                              setTimeSlot(slot);
+                              setCalBooked(false);
+                            }}
+                            className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition ${
+                              timeSlot === slot
+                                ? "border-[#1B75FF] bg-blue-50 text-[#1B75FF]"
+                                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                            }`}
+                          >
+                            {slot}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div>

@@ -118,7 +118,7 @@ export default async function HomePage() {
                 Book Now
               </Link>
               <Link
-                href="/booking?mode=calendar"
+                href="/booking"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-300/40 bg-sky-400/15 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-sky-400/25"
               >
                 <Calendar className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
@@ -347,7 +347,7 @@ export default async function HomePage() {
                 Book Now
               </Link>
               <Link
-                href="/booking?mode=calendar"
+                href="/booking"
                 className="inline-flex min-w-52 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-[#0B1F3A] shadow-xs transition hover:border-[#1B75FF] hover:text-[#1B75FF]"
               >
                 <Calendar className="h-4 w-4 text-[#1B75FF]" aria-hidden="true" />
