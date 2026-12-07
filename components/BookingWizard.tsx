@@ -16,6 +16,7 @@ import {
   Minus,
   Phone,
   Plus,
+  ReceiptText,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -42,6 +43,8 @@ import {
   CalInlineScheduler,
   type CalBookingResult,
 } from "@/components/CalInlineScheduler";
+import { OrderReceiptDialog } from "@/components/OrderReceiptDialog";
+import type { ReceiptData } from "@/lib/receipt";
 import type { ProfileRow, ServiceRow } from "@/lib/types/database";
 
 const STEPS = [
@@ -123,6 +126,9 @@ export function BookingWizard({
   const [createdOrder, setCreatedOrder] = useState<CreatedOrderResult | null>(
     null
   );
+  const [createdMpesaRef, setCreatedMpesaRef] = useState<string | null>(null);
+  const [createdAtIso, setCreatedAtIso] = useState<string>("");
+  const [receiptOpen, setReceiptOpen] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
 
   const selectedService =
@@ -245,6 +251,8 @@ export function BookingWizard({
 
       const result = data as unknown as CreatedOrderResult;
       setCreatedOrder(result);
+      setCreatedMpesaRef(mpesaRef);
+      setCreatedAtIso(new Date().toISOString());
       setStkModalOpen(false);
       setStep(4);
     } catch (err) {
@@ -938,6 +946,14 @@ export function BookingWizard({
               </div>
 
               <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setReceiptOpen(true)}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-slate-800"
+                >
+                  <ReceiptText className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
+                  View / Print Receipt
+                </button>
                 <Link
                   href={`/track?code=${encodeURIComponent(
                     createdOrder.order_code
@@ -1151,6 +1167,54 @@ export function BookingWizard({
           </div>
         </div>
       )}
+
+      {/* Digital Receipt Modal */}
+      <OrderReceiptDialog
+        receipt={
+          receiptOpen && createdOrder && selectedService
+            ? ({
+                orderCode: createdOrder.order_code,
+                status: createdOrder.status,
+                placedAt: createdAtIso || new Date().toISOString(),
+                pickupDate,
+                pickupTimeSlot: timeSlot,
+                pickupAddress: pickupAddress.trim(),
+                customerName: customerName.trim(),
+                customerPhone: customerPhone.trim(),
+                specialInstructions: specialInstructions.trim() || null,
+                paymentMethod,
+                paymentStatus: createdOrder.payment_status,
+                mpesaReference: createdMpesaRef,
+                subtotal: Number(createdOrder.subtotal),
+                discountAmount: Number(createdOrder.discount_amount),
+                totalAmount: Number(createdOrder.total_amount),
+                items: [
+                  {
+                    serviceName: selectedService.name,
+                    variantLabel: pricing.variantLabel,
+                    quantity,
+                    unitLabel: selectedService.pricing_unit,
+                    unitPrice: pricing.effectiveUnitPrice,
+                    lineTotal: pricing.actualLineTotal,
+                  },
+                  ...(pricing.addonTotal > 0
+                    ? [
+                        {
+                          serviceName: "Targeted Stain Removal",
+                          variantLabel: "Add-on",
+                          quantity: 1,
+                          unitLabel: "item",
+                          unitPrice: pricing.addonTotal,
+                          lineTotal: pricing.addonTotal,
+                        },
+                      ]
+                    : []),
+                ],
+              } satisfies ReceiptData)
+            : null
+        }
+        onClose={() => setReceiptOpen(false)}
+      />
     </div>
   );
 }

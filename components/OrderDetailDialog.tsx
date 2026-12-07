@@ -2,9 +2,19 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Loader2, MapPin, Phone, Truck, X } from "lucide-react";
+import {
+  CheckCircle2,
+  Loader2,
+  MapPin,
+  Phone,
+  ReceiptText,
+  Truck,
+  X,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { broadcastOrderUpdate } from "@/lib/realtime/orderTracking";
+import { OrderReceiptDialog } from "@/components/OrderReceiptDialog";
+import { orderToReceiptData } from "@/lib/receipt";
 import {
   formatKsh,
   formatOrderDate,
@@ -28,6 +38,7 @@ export function OrderDetailDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [cancelling, setCancelling] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [receiptOpen, setReceiptOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -275,13 +286,14 @@ export function OrderDetailDialog({
             <span />
           )}
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={handleClose}
-              className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              onClick={() => setReceiptOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800"
             >
-              Close
+              <ReceiptText className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+              Receipt
             </button>
             <Link
               href={`/track?code=${encodeURIComponent(order.order_code)}`}
@@ -290,9 +302,21 @@ export function OrderDetailDialog({
               <Truck className="h-3.5 w-3.5" aria-hidden="true" />
               Live Track
             </Link>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+            >
+              Close
+            </button>
           </div>
         </div>
       </div>
+
+      <OrderReceiptDialog
+        receipt={receiptOpen ? orderToReceiptData(order) : null}
+        onClose={() => setReceiptOpen(false)}
+      />
     </dialog>
   );
 }

@@ -10,12 +10,15 @@ import {
   Loader2,
   MapPin,
   Phone,
+  ReceiptText,
   Truck,
   X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { broadcastOrderUpdate } from "@/lib/realtime/orderTracking";
 import { NEXT_ORDER_STAGE } from "@/lib/admin/constants";
+import { OrderReceiptDialog } from "@/components/OrderReceiptDialog";
+import { orderToReceiptData } from "@/lib/receipt";
 import {
   formatKsh,
   formatOrderDate,
@@ -81,6 +84,7 @@ function InspectorBody({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [receiptOpen, setReceiptOpen] = useState(false);
 
   const [paymentStatus, setPaymentStatus] = useState(order.payment_status);
   const [mpesaRef, setMpesaRef] = useState(order.mpesa_reference ?? "");
@@ -215,6 +219,14 @@ function InspectorBody({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setReceiptOpen(true)}
+              className="inline-flex items-center gap-1 rounded-lg bg-[#0B1F3A] px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800"
+            >
+              <ReceiptText className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+              Receipt
+            </button>
             <Link
               href={`/track?code=${encodeURIComponent(order.order_code)}`}
               target="_blank"
@@ -600,6 +612,12 @@ function InspectorBody({
             </p>
           )}
         </div>
+
+        <OrderReceiptDialog
+          receipt={receiptOpen ? orderToReceiptData(order) : null}
+          onClose={() => setReceiptOpen(false)}
+          whatsappRecipientPhone={order.customer_phone}
+        />
       </div>
   );
 }
